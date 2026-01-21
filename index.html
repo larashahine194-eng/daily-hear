@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DAILY HEAR</title>
+<style>
+html, body {
+    margin:0;
+    padding:0;
+    height:100%;
+    font-family: Arial, sans-serif;
+}
+
+/* FULL SCREEN PAGES */
+.page {
+    display: none; /* Hidden by default */
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+/* PAGE CONTAINER */
+.container {
+    width: 90%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.95);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    font-size:16px;
+    border-radius: 5px;
+    border:1px solid #ccc;
+}
+
+button {
+    background: #1e88e5;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover {
+    background:#1565c0;
+}
+
+.back {
+    background:#9e9e9e;
+}
+#reminderList li {
+    list-style:none;
+    margin-bottom:5px;
+    padding:6px 10px;
+    border-radius:5px;
+    font-weight:bold;
+    color:#004085;
+    background:#cce5ff;
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page" style="background:url('welcome-bg.png')">
+    <button onclick="showPage(2)">Start</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+    <div class="container">
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="number" id="age" placeholder="Age">
+        <button onclick="saveInfo()">Next</button>
+        <button class="back" onclick="showPage(1)">Back</button>
+    </div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+    <div class="container">
+        <input type="time" id="reminderTime">
+        <button onclick="addReminder()">Add Reminder</button>
+        <ul id="reminderList"></ul>
+        <button onclick="finishApp()">Finish</button>
+        <button class="back" onclick="showPage(2)">Back</button>
+        <p id="status"></p>
+    </div>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page" style="background:url('thank-bg.png')"></div>
+
+<audio id="alarmSound">
+    <source src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Hide all pages
+function hideAllPages(){
+    document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+}
+
+// Show a specific page
+function showPage(num){
+    hideAllPages();
+    document.getElementById('page'+num).style.display='flex';
+}
+
+// Show the first page at start
+showPage(1);
+
+// Save user data
+function saveInfo(){
+    const name = document.getElementById('name').value;
+    const age = document.getElementById('age').value;
+    if(!name || !age){ alert("Please fill all fields"); return; }
+    localStorage.setItem('name',name);
+    localStorage.setItem('age',age);
+    showPage(3);
+}
+
+// Reminder management
+let reminders = [];
+function addReminder(){
+    const timeInput = document.getElementById('reminderTime').value;
+    if(!timeInput){ alert("Please select a time"); return; }
+    if(reminders.includes(timeInput)){ alert("Already added"); return; }
+    reminders.push(timeInput);
+    const li = document.createElement('li');
+    li.innerText = timeInput;
+    document.getElementById('reminderList').appendChild(li);
+    document.getElementById('status').innerText = "Added ✔";
+    scheduleReminder(timeInput);
+}
+
+// Finish
+function finishApp(){
+    showPage(4);
+}
+
+// Schedule reminders
+function scheduleReminder(timeInput){
+    const now = new Date();
+    const reminder = new Date();
+    const [h,m] = timeInput.split(":");
+    reminder.setHours(h,m,0);
+    if(reminder<now) reminder.setDate(reminder.getDate()+1);
+    const delay = reminder-now;
+    setTimeout(()=>{
+        document.getElementById('alarmSound').play();
+        const name = localStorage.getItem('name')||"User";
+        alert(`${name}, it's time to wear your hearing aid! (${timeInput})`);
+    }, delay);
+}
+</script>
+
+</body>
+</html>
